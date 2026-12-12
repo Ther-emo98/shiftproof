@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06F2FC0766E847D051FA6214 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FC06DFF2DF41A3B329E4914F /* Assets.xcassets */; };
 		208F640EBCD39373209FA3B2 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5352BA461FC6A764AA1A754C /* Support.swift */; };
 		30A5C6531EB40517F4514217 /* WeekSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */; };
 		472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */; };
@@ -29,6 +30,7 @@
 		9EC5903A1D3CC30770623B06 /* ShiftProofCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShiftProofCore; path = ../ShiftProofCore; sourceTree = SOURCE_ROOT; };
 		B50D9CE5CDD7BF5CA8377BB9 /* PayStatementPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayStatementPDF.swift; sourceTree = "<group>"; };
 		B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftProofApp.swift; sourceTree = "<group>"; };
+		FC06DFF2DF41A3B329E4914F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,6 +72,7 @@
 			isa = PBXGroup;
 			children = (
 				997A0134B3EF883AE5D01217 /* Packages */,
+				FF2B546023E8D542D4AC895C /* Resources */,
 				8399D561E98861B44A6ACF2F /* Sources */,
 				DE90F8B4CDBA8130930141B4 /* Products */,
 			);
@@ -83,6 +86,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		FF2B546023E8D542D4AC895C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FC06DFF2DF41A3B329E4914F /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -91,6 +102,7 @@
 			buildConfigurationList = DC0E845665E3544714254B01 /* Build configuration list for PBXNativeTarget "ShiftProof" */;
 			buildPhases = (
 				8996B4047C4EE76181F72583 /* Sources */,
+				7A3B603FD3ECABAAF1ED6533 /* Resources */,
 				C6A7D9BFEEA4AE480FC53912 /* Frameworks */,
 			);
 			buildRules = (
@@ -138,6 +150,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		7A3B603FD3ECABAAF1ED6533 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06F2FC0766E847D051FA6214 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		8996B4047C4EE76181F72583 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -168,13 +191,15 @@
 		B50164F051BADF2BC5F62B41 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGNING_ALLOWED = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ShiftProof;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.shiftproof.ios;
 				PRODUCT_NAME = ShiftProof;
 				SWIFT_VERSION = 6.0;
@@ -193,13 +218,15 @@
 		E31CFB9BA609C1418EEF3D59 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGNING_ALLOWED = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ShiftProof;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.shiftproof.ios;
 				PRODUCT_NAME = ShiftProof;
 				SWIFT_VERSION = 6.0;
