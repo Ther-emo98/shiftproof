@@ -5,6 +5,11 @@ struct WeekSettingsView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
 
+    @State private var showAddEmployer = false
+    @State private var draftName = ""
+    @State private var renamingEmployer: Employer?
+    @State private var renameText = ""
+
     var body: some View {
         @Bindable var app = app
 
@@ -25,37 +30,80 @@ struct WeekSettingsView: View {
                 }
 
                 Section {
-                    HStack {
-                        Text("Bonus")
-                        Spacer()
-                        Text("$").foregroundStyle(.secondary)
-                        TextField("0", text: bonusBinding)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 90)
+                    ForEach(app.employers) { employer in
+                        HStack {
+                            Text(employer.name)
+                            Spacer()
+                            Button {
+                                renamingEmployer = employer
+                                renameText = employer.name
+                            } label: {
+                                Image(systemName: "pencil")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.borderless)
+
+                            if app.employers.count > 1 {
+                                Button(role: .destructive) {
+                                    app.deleteEmployer(employer.id)
+                                } label: {
+                                    Image(systemName: "trash")
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                    Button {
+                        draftName = ""
+                        showAddEmployer = true
+                    } label: {
+                        Label("Add employer", systemImage: "plus")
                     }
                 } header: {
-                    Text("This week")
+                    Text("Employers")
                 } footer: {
-                    Text("非酌情奖金会抬高 regular rate，从而抬高每一小时加班的价值——这是最容易被算错的地方。")
+                    Text("打两份工时，每家单独算加班——这是法律要求，也决定了你到底少没少拿。")
                 }
 
-                Section {
-                    HStack {
-                        Text("Actual check")
-                        Spacer()
-                        Text("$").foregroundStyle(.secondary)
-                        TextField("not yet", text: actualBinding)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 90)
-                    }
-                    if app.weekInput.actualPaid != nil {
-                        Button("Clear") { app.setActualPaid(nil) }
+                if app.activeEmployers.isEmpty {
+                    Section("This week") {
+                        Text("本周还没有班次。")
                             .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
-                } footer: {
-                    Text("填上实发金额，首页会直接告诉你少了多少。")
+                } else {
+                    ForEach(app.activeEmployers) { employer in
+                        Section {
+                            HStack {
+                                Text("Bonus")
+                                Spacer()
+                                Text("$").foregroundStyle(.secondary)
+                                TextField("0", text: bonusBinding(employer.id))
+                                    .keyboardType(.decimalPad)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(width: 90)
+                            }
+                            HStack {
+                                Text("Actual check")
+                                Spacer()
+                                Text("$").foregroundStyle(.secondary)
+                                TextField("not yet", text: actualBinding(employer.id))
+                                    .keyboardType(.decimalPad)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(width: 90)
+                            }
+                            if app.weekInput(for: employer.id).actualPaid != nil {
+                                Button("Clear check") { app.setActualPaid(nil, for: employer.id) }
+                                    .font(.footnote)
+                            }
+                        } header: {
+                            Text("This week · \(employer.name)")
+                        } footer: {
+                            if employer.id == app.activeEmployers.last?.id {
+                                Text("奖金会抬高 regular rate，从而抬高每一小时加班的价值——最容易被算错的地方。")
+                            }
+                        }
+                    }
                 }
 
                 Section {
@@ -72,25 +120,51 @@ struct WeekSettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .alert("New employer", isPresented: $showAddEmployer) {
+                TextField("Name", text: $draftName)
+                Button("Add") { app.addEmployer(named: draftName) }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert(
+                "Rename employer",
+                isPresented: Binding(
+                    get: { renamingEmployer != nil },
+                    set: { if !$0 { renamingEmployer = nil } }
+                )
+            ) {
+                TextField("Name", text: $renameText)
+                Button("Save") {
+                    if let employer = renamingEmployer {
+                        app.renameEmployer(employer.id, to: renameText)
+                    }
+                    renamingEmployer = nil
+                }
+                Button("Cancel", role: .cancel) { renamingEmployer = nil }
+            }
         }
     }
 
-    private var bonusBinding: Binding<String> {
+    // MARK: - Bindings
+
+    private func bonusBinding(_ id: UUID) -> Binding<String> {
         Binding(
-            get: { app.weekInput.bonus == 0 ? "" : "\(app.weekInput.bonus)" },
-            set: { app.setBonus(parse($0)) }
+            get: {
+                let value = app.weekInput(for: id).bonus
+                return value == 0 ? "" : "\(value)"
+            },
+            set: { app.setBonus(parse($0), for: id) }
         )
     }
 
-    private var actualBinding: Binding<String> {
+    private func actualBinding(_ id: UUID) -> Binding<String> {
         Binding(
             get: {
-                guard let value = app.weekInput.actualPaid else { return "" }
+                guard let value = app.weekInput(for: id).actualPaid else { return "" }
                 return "\(value)"
             },
             set: { text in
                 let trimmed = text.trimmingCharacters(in: .whitespaces)
-                app.setActualPaid(trimmed.isEmpty ? nil : parse(trimmed))
+                app.setActualPaid(trimmed.isEmpty ? nil : parse(trimmed), for: id)
             }
         )
     }
@@ -101,9 +175,4 @@ struct WeekSettingsView: View {
         guard !cleaned.isEmpty else { return 0 }
         return Decimal(string: cleaned, locale: Locale(identifier: "en_US_POSIX")) ?? 0
     }
-}
-
-#Preview {
-    WeekSettingsView()
-        .environment(AppState())
 }

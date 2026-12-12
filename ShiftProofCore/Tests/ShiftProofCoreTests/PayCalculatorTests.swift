@@ -125,7 +125,35 @@ final class PayCalculatorTests: XCTestCase {
         assertMoney(result.total, 160.00, "8h × 20")
     }
 
-    // 用例 11：差额计算
+    // 用例 11：多雇主——加班必须按雇主分开算
+    func testMultipleEmployersDoNotPoolOvertime() {
+        let jobA = PayPeriod(shifts: (5...7).map { shift(day: $0, hours: 10) })   // 30h
+        let jobB = PayPeriod(shifts: (8...9).map { shift(day: $0, hours: 10) })   // 20h
+        let calculator = PayCalculator(timeZone: calendar.timeZone)
+
+        let separate = calculator.calculate([jobA, jobB], rules: .federal)
+        XCTAssertEqual(separate.totalHours, 50)
+        XCTAssertEqual(separate.overtimeHours, 0, "两家各自都不到 40 小时，不应产生加班")
+        assertMoney(separate.total, 1000.00, "50h × 20")
+
+        let pooled = calculator.calculate(
+            PayPeriod(shifts: jobA.shifts + jobB.shifts), rules: .federal
+        )
+        XCTAssertEqual(pooled.overtimeHours, 10)
+        assertMoney(pooled.total, 1100.00, "错误做法：合并后多算 100")
+    }
+
+    // 用例 12：合并后的 regular rate 是加权平均
+    func testMergedRegularRateIsWeighted() {
+        let jobA = PayPeriod(shifts: [shift(day: 5, hours: 10, rate: 20)])   // 200
+        let jobB = PayPeriod(shifts: [shift(day: 6, hours: 10, rate: 30)])   // 300
+        let result = PayCalculator(timeZone: calendar.timeZone)
+            .calculate([jobA, jobB], rules: .federal)
+        assertMoney(result.regularRate, 25.00, "500 / 20")
+        assertMoney(result.total, 500.00, "200 + 300")
+    }
+
+    // 用例 13：差额计算
     func testGapAgainstActualPay() {
         let result = calculate((5...9).map { shift(day: $0, hours: 9) }, rules: .federal)
         assertMoney(result.gap(against: 900), 50.00, "应得 950，实发 900")

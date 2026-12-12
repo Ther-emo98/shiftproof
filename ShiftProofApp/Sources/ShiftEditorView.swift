@@ -5,8 +5,10 @@ struct ShiftEditorView: View {
     @Environment(AppState.self) private var app
     @Environment(\.dismiss) private var dismiss
 
-    private let existing: Shift?
+    private let existingID: UUID?
+    private let employers: [Employer]
 
+    @State private var employerID: UUID
     @State private var start: Date
     @State private var end: Date
     @State private var breakMinutes: Int
@@ -15,25 +17,45 @@ struct ShiftEditorView: View {
     @State private var tipsText: String
     @State private var errorMessage: String?
 
-    init(shift: Shift?, defaultDate: Date, defaultRate: Decimal) {
-        existing = shift
-        let base = shift?.start ?? defaultDate
+    init(
+        entry: LedgerEntry?,
+        defaultDate: Date,
+        defaultRate: Decimal,
+        employers: [Employer],
+        defaultEmployerID: UUID
+    ) {
+        existingID = entry?.shift.id
+        self.employers = employers
+        _employerID = State(initialValue: entry?.employerID ?? defaultEmployerID)
+
+        let base = entry?.shift.start ?? defaultDate
         _start = State(initialValue: base)
-        _end = State(initialValue: shift?.end ?? base.addingTimeInterval(8 * 3600))
-        _breakMinutes = State(initialValue: shift?.unpaidBreakMinutes ?? 0)
-        _rateText = State(initialValue: Self.text(shift?.baseRate ?? defaultRate))
-        _differentialText = State(initialValue: shift.map { Self.text($0.differentialPerHour) } ?? "")
-        _tipsText = State(initialValue: shift.map { Self.text($0.tips) } ?? "")
+        _end = State(initialValue: entry?.shift.end ?? base.addingTimeInterval(8 * 3600))
+        _breakMinutes = State(initialValue: entry?.shift.unpaidBreakMinutes ?? 0)
+        _rateText = State(initialValue: Self.text(entry?.shift.baseRate ?? defaultRate))
+        _differentialText = State(initialValue: entry.map { Self.text($0.shift.differentialPerHour) } ?? "")
+        _tipsText = State(initialValue: entry.map { Self.text($0.shift.tips) } ?? "")
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if employers.count > 1 {
+                    Section("Employer") {
+                        Picker("Employer", selection: $employerID) {
+                            ForEach(employers) { employer in
+                                Text(employer.name).tag(employer.id)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                }
+
                 Section("When") {
                     DatePicker("Start", selection: $start, displayedComponents: [.date, .hourAndMinute])
                     DatePicker("End", selection: $end, displayedComponents: [.date, .hourAndMinute])
                     if crossesMidnight {
-                        Text("结束时间早于开始时间，将按跨夜班处理（+1 天）。")
+                        Text("结束时间早于开始时间，按跨夜班处理（+1 天）。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -64,28 +86,17 @@ struct ShiftEditorView: View {
                 }
 
                 Section {
-                    HStack {
-                        Text("Worked")
-                        Spacer()
-                        Text(Hours.string(preview.workedHours))
-                            .foregroundStyle(.secondary)
-                    }
-                    HStack {
-                        Text("Straight pay")
-                        Spacer()
-                        Text(Money.string(preview.workedHours * preview.effectiveRate))
-                            .foregroundStyle(.secondary)
-                    }
+                    LabeledContent("Worked", value: Hours.string(preview.workedHours))
+                    LabeledContent("Straight pay", value: Money.string(preview.workedHours * preview.effectiveRate))
                 }
 
-                if existing != nil {
+                if existingID != nil {
                     Section {
                         Button(role: .destructive) {
-                            if let existing { app.delete(existing) }
+                            if let shift = existingShift { app.delete(shift) }
                             dismiss()
                         } label: {
-                            Text("Delete shift")
-                                .frame(maxWidth: .infinity)
+                            Text("Delete shift").frame(maxWidth: .infinity)
                         }
                     }
                 }
@@ -96,7 +107,7 @@ struct ShiftEditorView: View {
                     }
                 }
             }
-            .navigationTitle(existing == nil ? "New shift" : "Edit shift")
+            .navigationTitle(existingID == nil ? "New shift" : "Edit shift")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -110,7 +121,12 @@ struct ShiftEditorView: View {
         }
     }
 
-    // MARK: - Preview & parse
+    // MARK: - Derived
+
+    private var existingShift: Shift? {
+        guard let existingID else { return nil }
+        return app.entries.first { $0.shift.id == existingID }?.shift
+    }
 
     private var effectiveEnd: Date {
         end > start ? end : end.addingTimeInterval(24 * 3600)
@@ -160,7 +176,7 @@ struct ShiftEditorView: View {
             return
         }
         let shift = Shift(
-            id: existing?.id ?? UUID(),
+            id: existingID ?? UUID(),
             start: start,
             end: effectiveEnd,
             unpaidBreakMinutes: breakMinutes,
@@ -168,16 +184,11 @@ struct ShiftEditorView: View {
             differentialPerHour: parse(differentialText),
             tips: parse(tipsText)
         )
-        if existing == nil {
-            app.add(shift)
+        if existingID == nil {
+            app.add(shift, employerID: employerID)
         } else {
-            app.update(shift)
+            app.update(shift, employerID: employerID)
         }
         dismiss()
     }
-}
-
-#Preview {
-    ShiftEditorView(shift: nil, defaultDate: Date(), defaultRate: 20)
-        .environment(AppState())
 }

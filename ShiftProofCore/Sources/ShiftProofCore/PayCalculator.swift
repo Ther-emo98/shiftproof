@@ -21,6 +21,12 @@ public struct PayCalculator: Sendable {
 
     // MARK: - Public
 
+    /// 多个独立的发薪周期（多雇主）分别计算后合并。
+    /// 注意：加班按雇主分别认定，不能把不同雇主的工时相加再判断 40 小时。
+    public func calculate(_ periods: [PayPeriod], rules: PayRules) -> PayResult {
+        PayResult.merged(periods.map { calculate($0, rules: rules) })
+    }
+
     public func calculate(_ period: PayPeriod, rules: PayRules) -> PayResult {
         guard !period.shifts.isEmpty else {
             return PayResult(
