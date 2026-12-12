@@ -27,6 +27,7 @@ ShiftProof 帮轮班工人核对工资：把班次和时薪填进去，算出"�
 - **换规则**：Federal / California / New York 一键切换
 - **夜班**：跨零点的班次按自然日拆开
 - **离线**：数据存本机 JSON，零网络请求
+- **首次引导**：3 屏说明，可跳过，只出现一次
 
 ## 跑起来
 
@@ -88,8 +89,12 @@ ShiftProofApp/             SwiftUI 界面
   WeekSettingsView.swift   规则、雇主管理、奖金、实发工资
   PayStatementPDF.swift    UIGraphicsPDFRenderer 版式
   ShareSheet.swift         系统分享
+  RootView.swift           首次引导的开关
+  OnboardingView.swift     3 屏引导
 landing/                   验证落地页（待部署）
 docs/                      决策、验证计划、规则规格
+docs/app-store/            上架素材包（文案、隐私政策、截图、checklist）
+scripts/                   截图合成脚本
 assets/                    截图
 ```
 
@@ -101,11 +106,19 @@ assets/                    截图
 | 小费不计入 regular rate | 加州要求计入，会低估 | 二期 |
 | 只算税前 | 看不到到手金额 | 不做（税务做了就错） |
 | 没有订阅/付费墙 | 还不能收钱 | 上架前接 StoreKit 2 |
-| 没有首次引导 | 新用户不知道从哪开始 | 上架前 |
 | 未上架 | 还不能下载 | 第 46 天 |
+
+## 上架素材（已备好）
+
+见 [`docs/app-store/`](docs/app-store/README.md)：
+
+- 英文文案、关键词、审核备注 → `listing.md`
+- 隐私政策（可直接托管） → `privacy-policy.html`
+- 逐项提交流程 → `checklist.md`
+- 5 张 1320×2868 截图 → `screenshots/`
 
 ## 下一步
 
-1. **App 图标 + 启动页 + 首次引导**（上架必需，一天能做完）
+1. **账号下来后提交审核**（清单已备好，2 小时）
 2. **StoreKit 2 订阅**（免费 1 个雇主，付费解锁多雇主 + PDF + 历史）
 3. **落地页上线 + 社群验证**（最便宜也最重要的一步）

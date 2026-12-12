@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		06F2FC0766E847D051FA6214 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FC06DFF2DF41A3B329E4914F /* Assets.xcassets */; };
+		13CE04083EE2BD97FDC2AA90 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349E7B93B685960A2F99C65E /* RootView.swift */; };
 		208F640EBCD39373209FA3B2 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5352BA461FC6A764AA1A754C /* Support.swift */; };
 		30A5C6531EB40517F4514217 /* WeekSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */; };
 		472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */; };
@@ -15,6 +16,7 @@
 		69E4B862E5F04973494C0470 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A2DE8F9E06705132251DEF /* AppState.swift */; };
 		931F727A303042A69A45D1DA /* ShiftEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67017DE7686C17C0907A1249 /* ShiftEditorView.swift */; };
 		AA5618BD1F4DF62879BE5A9B /* PayStatementPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50D9CE5CDD7BF5CA8377BB9 /* PayStatementPDF.swift */; };
+		ABB1FFFD49203B7910CBEA9E /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7589C17B2AA55496EB0BA415 /* OnboardingView.swift */; };
 		DCAA5A735A70E3D910E0A538 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 298A1300E94B3AD0CF106FE6 /* ShareSheet.swift */; };
 		F838EC1400DA7FF4416DE62E /* ShiftProofCore in Frameworks */ = {isa = PBXBuildFile; productRef = 100DF5E84C32F323DE5EB083 /* ShiftProofCore */; };
 /* End PBXBuildFile section */
@@ -23,9 +25,11 @@
 		1F932F7568F51E595DBC2683 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		21A2DE8F9E06705132251DEF /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		298A1300E94B3AD0CF106FE6 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		349E7B93B685960A2F99C65E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekSettingsView.swift; sourceTree = "<group>"; };
 		5352BA461FC6A764AA1A754C /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
 		67017DE7686C17C0907A1249 /* ShiftEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEditorView.swift; sourceTree = "<group>"; };
+		7589C17B2AA55496EB0BA415 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		870EA47185040DD356FB4449 /* ShiftProof.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShiftProof.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EC5903A1D3CC30770623B06 /* ShiftProofCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShiftProofCore; path = ../ShiftProofCore; sourceTree = SOURCE_ROOT; };
 		B50D9CE5CDD7BF5CA8377BB9 /* PayStatementPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayStatementPDF.swift; sourceTree = "<group>"; };
@@ -50,7 +54,9 @@
 			children = (
 				21A2DE8F9E06705132251DEF /* AppState.swift */,
 				1F932F7568F51E595DBC2683 /* ContentView.swift */,
+				7589C17B2AA55496EB0BA415 /* OnboardingView.swift */,
 				B50D9CE5CDD7BF5CA8377BB9 /* PayStatementPDF.swift */,
+				349E7B93B685960A2F99C65E /* RootView.swift */,
 				298A1300E94B3AD0CF106FE6 /* ShareSheet.swift */,
 				67017DE7686C17C0907A1249 /* ShiftEditorView.swift */,
 				B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */,
@@ -168,7 +174,9 @@
 			files = (
 				69E4B862E5F04973494C0470 /* AppState.swift in Sources */,
 				4ECA790F3949402D32E949B0 /* ContentView.swift in Sources */,
+				ABB1FFFD49203B7910CBEA9E /* OnboardingView.swift in Sources */,
 				AA5618BD1F4DF62879BE5A9B /* PayStatementPDF.swift in Sources */,
+				13CE04083EE2BD97FDC2AA90 /* RootView.swift in Sources */,
 				DCAA5A735A70E3D910E0A538 /* ShareSheet.swift in Sources */,
 				931F727A303042A69A45D1DA /* ShiftEditorView.swift in Sources */,
 				472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */,
@@ -229,6 +237,7 @@
 				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.shiftproof.ios;
 				PRODUCT_NAME = ShiftProof;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
