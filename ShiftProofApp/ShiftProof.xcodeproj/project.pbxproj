@@ -1,0 +1,224 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */; };
+		4ECA790F3949402D32E949B0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F932F7568F51E595DBC2683 /* ContentView.swift */; };
+		F838EC1400DA7FF4416DE62E /* ShiftProofCore in Frameworks */ = {isa = PBXBuildFile; productRef = 100DF5E84C32F323DE5EB083 /* ShiftProofCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1F932F7568F51E595DBC2683 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		870EA47185040DD356FB4449 /* ShiftProof.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShiftProof.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EC5903A1D3CC30770623B06 /* ShiftProofCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShiftProofCore; path = ../ShiftProofCore; sourceTree = SOURCE_ROOT; };
+		B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftProofApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C6A7D9BFEEA4AE480FC53912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F838EC1400DA7FF4416DE62E /* ShiftProofCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8399D561E98861B44A6ACF2F /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				1F932F7568F51E595DBC2683 /* ContentView.swift */,
+				B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		997A0134B3EF883AE5D01217 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				9EC5903A1D3CC30770623B06 /* ShiftProofCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		9DB1FFA223EAFF5205C4F75D = {
+			isa = PBXGroup;
+			children = (
+				997A0134B3EF883AE5D01217 /* Packages */,
+				8399D561E98861B44A6ACF2F /* Sources */,
+				DE90F8B4CDBA8130930141B4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DE90F8B4CDBA8130930141B4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				870EA47185040DD356FB4449 /* ShiftProof.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		62119CF6FE5480CCF630480E /* ShiftProof */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DC0E845665E3544714254B01 /* Build configuration list for PBXNativeTarget "ShiftProof" */;
+			buildPhases = (
+				8996B4047C4EE76181F72583 /* Sources */,
+				C6A7D9BFEEA4AE480FC53912 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShiftProof;
+			packageProductDependencies = (
+				100DF5E84C32F323DE5EB083 /* ShiftProofCore */,
+			);
+			productName = ShiftProof;
+			productReference = 870EA47185040DD356FB4449 /* ShiftProof.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		466C881DA00A005C96F1F453 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 12FCCBE4138DFA481A12F84D /* Build configuration list for PBXProject "ShiftProof" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9DB1FFA223EAFF5205C4F75D;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0E1F4CFB683F89B957AB89EB /* XCLocalSwiftPackageReference "../ShiftProofCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DE90F8B4CDBA8130930141B4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				62119CF6FE5480CCF630480E /* ShiftProof */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8996B4047C4EE76181F72583 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4ECA790F3949402D32E949B0 /* ContentView.swift in Sources */,
+				472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2AE3C39F66A435F61ED0EA3C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		B50164F051BADF2BC5F62B41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ShiftProof;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.shiftproof.ios;
+				PRODUCT_NAME = ShiftProof;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D2543B55E5C28BFB510B6C9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		E31CFB9BA609C1418EEF3D59 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ShiftProof;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.shiftproof.ios;
+				PRODUCT_NAME = ShiftProof;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		12FCCBE4138DFA481A12F84D /* Build configuration list for PBXProject "ShiftProof" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D2543B55E5C28BFB510B6C9A /* Debug */,
+				2AE3C39F66A435F61ED0EA3C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DC0E845665E3544714254B01 /* Build configuration list for PBXNativeTarget "ShiftProof" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E31CFB9BA609C1418EEF3D59 /* Debug */,
+				B50164F051BADF2BC5F62B41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0E1F4CFB683F89B957AB89EB /* XCLocalSwiftPackageReference "../ShiftProofCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../ShiftProofCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		100DF5E84C32F323DE5EB083 /* ShiftProofCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShiftProofCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 466C881DA00A005C96F1F453 /* Project object */;
+}
