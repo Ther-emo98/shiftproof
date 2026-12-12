@@ -36,10 +36,11 @@ public struct PayCalculator: Sendable {
         var tips: Decimal = 0
 
         for shift in period.shifts {
-            let day = calendar.startOfDay(for: shift.start)
-            let h = shift.workedHours
-            hoursByDay[day, default: 0] += h
-            payByDay[day, default: 0] += h * shift.effectiveRate
+            // 跨零点的班次按自然日切开：夜班的小时数必须落在实际工作的那一天
+            for segment in segments(of: shift) {
+                hoursByDay[segment.day, default: 0] += segment.hours
+                payByDay[segment.day, default: 0] += segment.hours * shift.effectiveRate
+            }
             tips += shift.tips
         }
 
@@ -150,6 +151,38 @@ public struct PayCalculator: Sendable {
     }
 
     // MARK: - Helpers
+
+    /// 把一个班次按自然日切段。跨夜班返回多段，用餐休息从第一段扣除。
+    private func segments(of shift: Shift) -> [(day: Date, hours: Decimal)] {
+        guard shift.end > shift.start else { return [] }
+
+        var result: [(day: Date, hours: Decimal)] = []
+        var cursor = shift.start
+
+        while cursor < shift.end {
+            let dayStart = calendar.startOfDay(for: cursor)
+            let nextDay = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? shift.end
+            let segmentEnd = min(nextDay, shift.end)
+            let minutes = Int(segmentEnd.timeIntervalSince(cursor) / 60)
+            if minutes > 0 {
+                result.append((dayStart, Decimal(minutes) / 60))
+            }
+            cursor = segmentEnd
+        }
+
+        if shift.unpaidBreakMinutes > 0, !result.isEmpty {
+            let deduction = Decimal(shift.unpaidBreakMinutes) / 60
+            let first = result[0]
+            result[0] = (first.day, max(0, first.hours - deduction))
+        }
+
+        return result
+    }
+
+    /// 包含指定日期的那一周的起点（按 workweekStartWeekday）
+    public func workweekStart(containing date: Date, weekday: Int = 1) -> Date {
+        workweekStart(for: date, weekday: weekday)
+    }
 
     private func workweekStart(for date: Date, weekday: Int) -> Date {
         let day = calendar.startOfDay(for: date)

@@ -7,13 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		208F640EBCD39373209FA3B2 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5352BA461FC6A764AA1A754C /* Support.swift */; };
+		30A5C6531EB40517F4514217 /* WeekSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */; };
 		472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */; };
 		4ECA790F3949402D32E949B0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F932F7568F51E595DBC2683 /* ContentView.swift */; };
+		69E4B862E5F04973494C0470 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A2DE8F9E06705132251DEF /* AppState.swift */; };
+		931F727A303042A69A45D1DA /* ShiftEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67017DE7686C17C0907A1249 /* ShiftEditorView.swift */; };
 		F838EC1400DA7FF4416DE62E /* ShiftProofCore in Frameworks */ = {isa = PBXBuildFile; productRef = 100DF5E84C32F323DE5EB083 /* ShiftProofCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1F932F7568F51E595DBC2683 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		21A2DE8F9E06705132251DEF /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekSettingsView.swift; sourceTree = "<group>"; };
+		5352BA461FC6A764AA1A754C /* Support.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
+		67017DE7686C17C0907A1249 /* ShiftEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftEditorView.swift; sourceTree = "<group>"; };
 		870EA47185040DD356FB4449 /* ShiftProof.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShiftProof.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EC5903A1D3CC30770623B06 /* ShiftProofCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShiftProofCore; path = ../ShiftProofCore; sourceTree = SOURCE_ROOT; };
 		B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftProofApp.swift; sourceTree = "<group>"; };
@@ -34,8 +42,12 @@
 		8399D561E98861B44A6ACF2F /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				21A2DE8F9E06705132251DEF /* AppState.swift */,
 				1F932F7568F51E595DBC2683 /* ContentView.swift */,
+				67017DE7686C17C0907A1249 /* ShiftEditorView.swift */,
 				B5D6DD1C905CB121E3F564F9 /* ShiftProofApp.swift */,
+				5352BA461FC6A764AA1A754C /* Support.swift */,
+				4CB4C74FB4858765E276DF28 /* WeekSettingsView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -125,8 +137,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				69E4B862E5F04973494C0470 /* AppState.swift in Sources */,
 				4ECA790F3949402D32E949B0 /* ContentView.swift in Sources */,
+				931F727A303042A69A45D1DA /* ShiftEditorView.swift in Sources */,
 				472D58DE7678E33890C59F27 /* ShiftProofApp.swift in Sources */,
+				208F640EBCD39373209FA3B2 /* Support.swift in Sources */,
+				30A5C6531EB40517F4514217 /* WeekSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

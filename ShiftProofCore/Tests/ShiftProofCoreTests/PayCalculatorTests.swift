@@ -112,7 +112,20 @@ final class PayCalculatorTests: XCTestCase {
         assertMoney(result.total, 1045.00, "990 + 5×11")
     }
 
-    // 用例 10：差额计算
+    // 用例 10：跨夜班按自然日拆分 —— 22:00–06:00 应拆成 2h + 6h
+    func testOvernightShiftSplitsAcrossDays() {
+        let start = calendar.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 22))!
+        let end = calendar.date(from: DateComponents(year: 2026, month: 1, day: 6, hour: 6))!
+        let shift = Shift(start: start, end: end, baseRate: 20)
+
+        let result = calculate([shift], rules: .california)
+        XCTAssertEqual(result.days.count, 2, "跨夜班应落在两天")
+        XCTAssertEqual(result.days[0].hours, 2)
+        XCTAssertEqual(result.days[1].hours, 6)
+        assertMoney(result.total, 160.00, "8h × 20")
+    }
+
+    // 用例 11：差额计算
     func testGapAgainstActualPay() {
         let result = calculate((5...9).map { shift(day: $0, hours: 9) }, rules: .federal)
         assertMoney(result.gap(against: 900), 50.00, "应得 950，实发 900")

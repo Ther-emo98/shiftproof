@@ -2,131 +2,134 @@ import SwiftUI
 import ShiftProofCore
 
 struct ContentView: View {
-    @State private var ruleChoice: RuleChoice = .federal
-
-    private let calendar: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "America/Los_Angeles")!
-        return c
-    }()
-
-    enum RuleChoice: String, CaseIterable, Identifiable {
-        case federal = "Federal"
-        case california = "California"
-        case newYork = "New York"
-
-        var id: String { rawValue }
-
-        var rules: PayRules {
-            switch self {
-            case .federal: .federal
-            case .california: .california
-            case .newYork: .newYork
-            }
-        }
-    }
-
-    // 演示数据：周一到周五每天 9 小时，$20/时，$100 奖金，实发 $1000
-    private var period: PayPeriod {
-        let shifts = (5...9).map { day -> Shift in
-            let start = calendar.date(from: DateComponents(year: 2026, month: 1, day: day, hour: 9))!
-            let end = start.addingTimeInterval(9 * 3600)
-            return Shift(start: start, end: end, baseRate: 20)
-        }
-        return PayPeriod(shifts: shifts, nondiscretionaryBonus: 100, actualPaid: 1000)
-    }
-
-    private var result: PayResult {
-        PayCalculator(timeZone: calendar.timeZone).calculate(period, rules: ruleChoice.rules)
-    }
-
-    private var actualPaid: Decimal { period.actualPaid ?? 0 }
-    private var gap: Decimal { result.gap(against: actualPaid) }
+    @Environment(AppState.self) private var app
+    @State private var isAdding = false
+    @State private var editingShift: Shift?
+    @State private var showSettings = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    jurisdictionPicker
-                    headlineCard
-                    rateCard
-                    hoursCard
-                    daysCard
-                    if !result.notes.isEmpty { notesCard }
+                VStack(alignment: .leading, spacing: 16) {
+                    weekNavigator
+
+                    if app.weekShifts.isEmpty {
+                        emptyState
+                    } else {
+                        summaryCard
+                        hoursCard
+                        daysCard
+                        if !app.result.notes.isEmpty { notesCard }
+                    }
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 40)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("This week")
+            .navigationTitle("ShiftProof")
             .navigationBarTitleDisplayMode(.large)
-        }
-    }
-
-    // MARK: - Sections
-
-    private var jurisdictionPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("OVERTIME RULES")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Picker("Rules", selection: $ruleChoice) {
-                ForEach(RuleChoice.allCases) { choice in
-                    Text(choice.rawValue).tag(choice)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                    .accessibilityLabel("Rules and this week's settings")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { isAdding = true } label: {
+                        Image(systemName: "plus.circle.fill")
+                    }
+                    .accessibilityLabel("Add a shift")
                 }
             }
-            .pickerStyle(.segmented)
+            .sheet(isPresented: $isAdding) {
+                ShiftEditorView(shift: nil, defaultDate: app.defaultDateForNewShift, defaultRate: app.defaultRate)
+            }
+            .sheet(item: $editingShift) { shift in
+                ShiftEditorView(shift: shift, defaultDate: shift.start, defaultRate: app.defaultRate)
+            }
+            .sheet(isPresented: $showSettings) {
+                WeekSettingsView()
+            }
         }
     }
 
-    private var headlineCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
+    // MARK: - Week navigation
+
+    private var weekNavigator: some View {
+        HStack(spacing: 8) {
+            Button { app.moveWeek(by: -1) } label: {
+                Image(systemName: "chevron.left")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 40, height: 34)
+            }
+            .buttonStyle(.borderless)
+
+            VStack(spacing: 1) {
+                Text(app.isCurrentWeek ? "This week" : "Week")
+                    .font(.subheadline.weight(.semibold))
+                Text(app.weekLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { if !app.isCurrentWeek { app.goToCurrentWeek() } }
+
+            Button { app.moveWeek(by: 1) } label: {
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 40, height: 34)
+            }
+            .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 2)
+    }
+
+    // MARK: - Summary
+
+    private var summaryCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("You should have been paid")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Text(currency(result.total))
+            Text(Money.string(app.result.total))
                 .font(.system(size: 46, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.55)
                 .lineLimit(1)
 
             Divider()
 
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Your check").font(.caption).foregroundStyle(.secondary)
-                    Text(currency(actualPaid)).font(.headline)
+            if let actual = app.weekInput.actualPaid, let gap = app.gap {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your check").font(.caption).foregroundStyle(.secondary)
+                        Text(Money.string(actual)).font(.headline)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(gap > 0 ? "Short by" : (gap < 0 ? "Overpaid by" : "Balanced"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(Money.string(abs(gap)))
+                            .font(.headline)
+                            .foregroundStyle(gap > 0 ? Color.red : Color.green)
+                    }
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(gap > 0 ? "Short by" : (gap < 0 ? "Overpaid by" : "Balanced"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(currency(abs(gap)))
-                        .font(.headline)
-                        .foregroundStyle(gap > 0 ? Color.red : Color.green)
-                }
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
-    }
-
-    private var rateCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("REGULAR RATE")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(currency(result.regularRate))
-                    .font(.title2.bold())
-                Text("/ hour")
+            } else {
+                Button { showSettings = true } label: {
+                    HStack {
+                        Text("Compare to your check")
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption)
+                    }
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
             }
-            Text("奖金和班次津贴都会抬高这个数——而它决定了每一小时加班值多少钱。")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,11 +138,11 @@ struct ContentView: View {
 
     private var hoursCard: some View {
         HStack(spacing: 0) {
-            hourPill(title: "Regular", hours: result.regularHours, color: .primary)
+            hourPill(title: "Regular", hours: app.result.regularHours, color: .primary)
             Divider().frame(height: 34)
-            hourPill(title: "1.5×", hours: result.overtimeHours, color: .orange)
+            hourPill(title: "1.5×", hours: app.result.overtimeHours, color: .orange)
             Divider().frame(height: 34)
-            hourPill(title: "2×", hours: result.doubleTimeHours, color: .red)
+            hourPill(title: "2×", hours: app.result.doubleTimeHours, color: .red)
         }
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
@@ -148,7 +151,7 @@ struct ContentView: View {
 
     private func hourPill(title: String, hours: Decimal, color: Color) -> some View {
         VStack(spacing: 4) {
-            Text(hoursText(hours))
+            Text(Hours.string(hours))
                 .font(.title3.bold())
                 .foregroundStyle(color)
             Text(title)
@@ -158,83 +161,147 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
     }
 
+    // MARK: - Days
+
     private var daysCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("DAY BY DAY")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 10)
+                .padding(.bottom, 6)
 
-            ForEach(Array(result.days.enumerated()), id: \.offset) { index, day in
-                if index > 0 { Divider() }
-                HStack {
-                    Text(dayLabel(day.day))
-                        .font(.subheadline)
-                    if day.isSeventhDay {
-                        Text("7th day")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color.orange.opacity(0.18), in: Capsule())
-                    }
-                    Spacer()
-                    Text(hoursText(day.hours))
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    if day.overtimeHours > 0 {
-                        Text("+OT \(hoursText(day.overtimeHours))")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.orange)
-                    }
-                }
-                .padding(.vertical, 9)
+            ForEach(Array(app.daysInWeek.enumerated()), id: \.offset) { index, day in
+                if index > 0 { Divider().padding(.vertical, 4) }
+                daySection(for: day)
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
     }
+
+    private func daySection(for day: Date) -> some View {
+        let dayShifts = app.shifts(on: day)
+        let dayResult = app.result.days.first { app.calendar.isDate($0.day, inSameDayAs: day) }
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(DayFormat.weekdayDay(day, calendar: app.calendar))
+                    .font(.subheadline.weight(.medium))
+                if dayResult?.isSeventhDay == true {
+                    Text("7th day")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.18), in: Capsule())
+                }
+                Spacer()
+                if let dayResult, dayResult.overtimeHours > 0 {
+                    Text("+\(Hours.string(dayResult.overtimeHours)) OT")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.orange)
+                }
+            }
+            ForEach(dayShifts) { shift in
+                shiftRow(shift)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func shiftRow(_ shift: Shift) -> some View {
+        Button { editingShift = shift } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(DayFormat.time(shift.start, calendar: app.calendar)) – \(DayFormat.time(endOf(shift), calendar: app.calendar))")
+                        .font(.subheadline)
+                    HStack(spacing: 6) {
+                        Text("\(Money.string(shift.baseRate))/h")
+                        if shift.differentialPerHour != 0 { Text("+ \(Money.string(shift.differentialPerHour))") }
+                        if shift.unpaidBreakMinutes > 0 { Text("· \(shift.unpaidBreakMinutes)m break") }
+                        if shift.tips != 0 { Text("· \(Money.string(shift.tips)) tips") }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(Hours.string(shift.workedHours))
+                        .font(.subheadline.monospacedDigit())
+                    Text(Money.string(shift.workedHours * shift.effectiveRate))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(role: .destructive) { app.delete(shift) } label: {
+                Label("Delete shift", systemImage: "trash")
+            }
+        }
+    }
+
+    private func endOf(_ shift: Shift) -> Date {
+        shift.end
+    }
+
+    // MARK: - Notes
 
     private var notesCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("WHAT'S GOING ON")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            ForEach(Array(result.notes.enumerated()), id: \.offset) { _, note in
+            ForEach(Array(app.result.notes.enumerated()), id: \.offset) { _, note in
                 HStack(alignment: .top, spacing: 8) {
                     Text("•").foregroundStyle(.secondary)
                     Text(note).font(.footnote)
                 }
             }
+            Text("Regular rate \(Money.string(app.result.regularRate)) / hour")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.top, 2)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
     }
 
-    // MARK: - Formatting
+    // MARK: - Empty
 
-    private func currency(_ value: Decimal) -> String {
-        let number = NSDecimalNumber(decimal: value)
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        formatter.locale = Locale(identifier: "en_US")
-        return formatter.string(from: number) ?? "$0.00"
-    }
-
-    private func hoursText(_ value: Decimal) -> String {
-        let d = NSDecimalNumber(decimal: value).doubleValue
-        return d == d.rounded() ? "\(Int(d))h" : String(format: "%.1fh", d)
-    }
-
-    private func dayLabel(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEE, MMM d"
-        formatter.locale = Locale(identifier: "en_US")
-        return formatter.string(from: date)
+    private var emptyState: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "clock.badge.checkmark")
+                .font(.system(size: 44))
+                .foregroundStyle(.tint)
+            Text("No shifts this week")
+                .font(.headline)
+            Text("Add the hours you worked. We'll run the overtime math and tell you what the check should say.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                isAdding = true
+            } label: {
+                Text("Add your first shift")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Color.accentColor, in: Capsule())
+                    .foregroundStyle(.white)
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+        .padding(.horizontal, 24)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AppState())
 }
