@@ -108,6 +108,15 @@ assets/                    截图
 | 没有订阅/付费墙 | 还不能收钱 | 上架前接 StoreKit 2 |
 | 未上架 | 还不能下载 | 第 46 天 |
 
+## 落地页与发布物料
+
+| 路径 | 内容 |
+|---|---|
+| `site/` | 可直接部署的静态站（首页 + 隐私政策） |
+| `.github/workflows/pages.yml` | push 到 main 自动发布到 GitHub Pages |
+| `marketing/launch-kit.md` | Reddit 帖子、Facebook 群、TikTok 脚本、回复话术、14 天排期 |
+| `STATUS.md` | 一页纸：做到哪了、还差什么 |
+
 ## 上架素材（已备好）
 
 见 [`docs/app-store/`](docs/app-store/README.md)：
