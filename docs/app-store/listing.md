@@ -88,9 +88,9 @@ Free（v1 不含内购）
 
 | 字段 | 值 |
 |---|---|
-| Support URL | https://shiftproof.app |
-| Privacy Policy URL | https://shiftproof.app/privacy |
-| Marketing URL（可选） | https://shiftproof.app |
+| Support URL | https://ther-emo98.github.io/shiftproof/ |
+| Privacy Policy URL | https://ther-emo98.github.io/shiftproof/privacy.html |
+| Marketing URL（可选） | https://ther-emo98.github.io/shiftproof/ |
 
 > 域名没买也能先提交？不行——Apple 要求 Support URL 和 Privacy URL 可访问。最省事：把 `privacy-policy.html` 传到 GitHub Pages，得到 `https://<你的用户名>.github.io/shiftproof/privacy-policy.html`，免费且 3 分钟搞定。
 

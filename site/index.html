@@ -74,9 +74,12 @@
     <h1>You worked 58 hours.<br>Your check says <em>40</em>.</h1>
     <p class="sub">Enter your shifts and your rate. ShiftProof runs the same overtime math your employer should be running — and shows you exactly what's missing.</p>
 
-    <form id="signup" action="https://formspree.io/f/REPLACE_WITH_YOUR_FORM_ID" method="POST">
+    <form id="signup" action="https://formsubmit.co/qiangshengwang7@gmail.com" method="POST">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_subject" value="ShiftProof early access">
+      <input type="hidden" name="_template" value="table">
       <input type="email" name="email" id="email" placeholder="you@email.com" required autocomplete="email">
-      <button type="submit">Get early access</button>
+      <button type="submit" id="submitBtn">Get early access</button>
     </form>
     <div class="msg" id="msg">You're on the list. We'll email you when ShiftProof is on the App Store — nothing else, ever.</div>
     <p class="fine">iOS, coming soon. No account required. Your data never leaves your phone.</p>
@@ -137,17 +140,43 @@
 </div>
 
 <script>
-  // 1) Formspree 表单 ID
-  // 2) PayPal 收款链接（例如 https://paypal.me/yourname/9.99）
+  // PayPal 收款链接（例如 https://paypal.me/yourname/9.99），留空则隐藏预售区块
   var PAYPAL_LINK = "";
 
-  document.getElementById('signup').addEventListener('submit', function (e) {
-    var action = this.getAttribute('action') || '';
-    if (action.indexOf('REPLACE_WITH_YOUR_FORM_ID') !== -1) {
-      e.preventDefault();
-      localStorage.setItem('sp_email', document.getElementById('email').value);
-      document.getElementById('msg').style.display = 'block';
-      this.style.display = 'none';
+  var ENDPOINT = "https://formsubmit.co/ajax/qiangshengwang7@gmail.com";
+  var form = document.getElementById('signup');
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('submitBtn');
+
+  function succeed() {
+    msg.style.display = 'block';
+    form.style.display = 'none';
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    if (!email) return;
+    localStorage.setItem('sp_email', email);
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+      var res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          _subject: 'ShiftProof early access',
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+      if (!res.ok) throw new Error('status ' + res.status);
+      succeed();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Get early access';
+      form.submit(); // 退回普通提交，保证不丢邮箱
     }
   });
 
