@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShiftProof · 一键发帖</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#141a21; --line:#222b35; --ink:#eef2f6; --muted:#94a3b1; --green:#3ddc84; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .lead{color:var(--muted);margin:0 0 28px;font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .tag{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  h2{font-size:17px;margin:6px 0 12px}
+  .btn{display:inline-block;border:0;border-radius:11px;padding:13px 20px;font-size:15px;font-weight:700;
+    cursor:pointer;background:var(--green);color:#06210f;text-decoration:none}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+  pre{white-space:pre-wrap;background:#0e1319;border:1px solid var(--line);border-radius:11px;
+    padding:14px;font-size:12.5px;line-height:1.55;color:#c7d2dd;max-height:200px;overflow:auto;margin:0 0 12px}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .ok{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>一键发帖</h1>
+  <p class="lead">点绿色按钮 → 浏览器打开 Reddit 发帖页，标题和正文已经填好 → 你检查一遍，按 <strong>Post</strong>。<br>
+  如果标题没自动填上，点"复制标题""复制正文"手动贴。</p>
+
+  <div class="card">
+    <div class="row"><span class="tag">今天发 · 不需要 karma</span><span class="tag ok">推荐先发这个</span></div>
+    <h2>r/SideProject · 发布帖</h2>
+    <pre id="p0"></pre>
+    <button class="btn" onclick="openPost(0)">打开 r/SideProject 发帖页</button>
+    <button class="btn ghost" onclick="copyText(0,'title')">复制标题</button>
+    <button class="btn ghost" onclick="copyText(0,'body')">复制正文</button>
+    <div class="note">这个版块欢迎"我做了个东西"，规则要求你说清楚是自己做的、并且提供背景。上面都写了。</div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="tag">一周后发 · 需要账号满 7 天</span></div>
+    <h2>r/nursing · 观察帖（不带链接）</h2>
+    <pre id="p1"></pre>
+    <button class="btn" onclick="openPost(1)">打开 r/nursing 发帖页</button>
+    <button class="btn ghost" onclick="copyText(1,'title')">复制标题</button>
+    <button class="btn ghost" onclick="copyText(1,'body')">复制正文</button>
+    <div class="note">这个版块禁止自我推广，所以帖子<strong>完全不能提产品</strong>。目的是收集"我被少算了"的真实故事。</div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="tag">一周后发</span></div>
+    <h2>r/TalesFromYourServer · 观察帖</h2>
+    <pre id="p2"></pre>
+    <button class="btn" onclick="openPost(2)">打开 r/TalesFromYourServer 发帖页</button>
+    <button class="btn ghost" onclick="copyText(2,'title')">复制标题</button>
+    <button class="btn ghost" onclick="copyText(2,'body')">复制正文</button>
+  </div>
+
+  <p class="note">最近一次更新：2026-12-12</p>
+</div>
+
+<script>
+  var posts = [
+    { sub: "SideProject", title: "I built an iOS app that checks whether your paycheck paid overtime correctly — validating before I ship", body: "Every shift worker I know has a story about a check that didn't add up, and nobody ever verifies the math.\n\nI got tired of doing it in a spreadsheet, so I built ShiftProof: you enter start/end times, unpaid breaks, hourly rate, shift differential and tips, and it computes what the check should have been under the actual rules.\n\n- US Federal (FLSA): 1.5x after 40 in a workweek\n- California: 1.5x after 8/day, 2x after 12, plus the 7th consecutive day\n- New York: 1.5x after 40\n\nTwo things I care about most:\n\n1. Overtime is computed per employer. Work 30 hours at one job and 20 at another and you have zero OT hours. Pooling them into one 50-hour week would tell you that you're owed money that doesn't exist — worse than useless.\n\n2. Bonus math. A $100 bonus on a 45-hour week pushes your regular rate from $20 to $22.22, which makes those five overtime hours worth $111.11 instead of $100. Most people never see that $55.\n\nIt is not on the App Store yet. I'm validating first, because I'd rather find out nobody cares now than after paying for a developer account. Landing page with a demo of the math: https://ther-emo98.github.io/shiftproof/\n\nWhat I actually want feedback on is the rules, not the design. If the math is wrong for your state, or you know a case I'm missing (Colorado daily OT? spread-of-hours? tip credit?), tell me and I'll fix it before shipping." },
+    { sub: "nursing", title: "Does anyone else's pay stub never match the hours they actually worked?", body: "Third paycheck in a row where the math doesn't line up for me, and I'm starting to think I'm the problem.\n\nI tracked my shifts in Notes for a month: four 12.5s and one 8, so 58 hours over two weeks. The stub came back with 46.5 regular hours and zero OT. I called payroll, got \"that's how the system rounds\" and a shrug.\n\nGenuinely asking: how do the rest of you verify this? Do you keep your own log, or just trust it? Has anyone actually gotten payroll to fix a check, and if so, what did you bring them?" },
+    { sub: "TalesFromYourServer", title: "Worked 52 hours last week. Check says 40. Is this normal or am I being robbed?", body: "Closing shifts, clopens, and a double on Saturday. Added it up: 52 hours. Stub says 40 regular, 0 OT.\n\nManager says \"we go by the schedule.\" The schedule is not what I worked.\n\nBefore I make this a whole thing with the labor board — is this just how every restaurant runs, or is my spot especially creative about it?" }
+  ];
+
+  posts.forEach(function (p, i) {
+    var el = document.getElementById('p' + i);
+    if (el) el.textContent = p.title + "\n\n" + p.body;
+  });
+
+  function openPost(i) {
+    var p = posts[i];
+    var url = "https://www.reddit.com/r/" + p.sub + "/submit?selftext=true"
+      + "&title=" + encodeURIComponent(p.title)
+      + "&text=" + encodeURIComponent(p.body);
+    window.open(url, "_blank");
+  }
+
+  function copyText(i, field) {
+    var p = posts[i];
+    var text = field === 'title' ? p.title : p.body;
+    navigator.clipboard.writeText(text).then(function () {
+      alert('已复制' + (field === 'title' ? '标题' : '正文'));
+    }, function () {
+      alert('复制失败，请手动选中下面的文字复制');
+    });
+  }
+</script>
+</body>
+</html>
